@@ -17,6 +17,7 @@ Skrypty w `scripts/` pobierają aktualne dane podczas pracy deweloperskiej. Wyda
 
 ```sh
 node scripts/fetch-gtafits.mjs
+node scripts/enrich-gtafits-items.mjs
 node scripts/update-map-data.mjs
 pnpm build
 pnpm exec cap sync ios
