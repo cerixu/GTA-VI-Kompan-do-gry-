@@ -74,6 +74,7 @@
 .gta-home .content-credit a{color:#d690b1;text-decoration:none}
 @media(min-width:600px){.gta-home{padding:0 22px 24px}.gta-home-cover{height:380px}.gta-menu-tile{height:137px}.gta-cover-bottom{left:25px;bottom:25px}.gta-progress-strip{padding:14px}.gta-tile-copy strong{font-size:19px}}
 @media(max-width:390px){.gta-home{padding-left:12px;padding-right:12px}.gta-home-cover{height:250px}.gta-progress-strip{grid-template-columns:26px minmax(68px,1fr) minmax(42px,1.2fr) 18px;gap:7px;padding:10px 8px}.gta-menu-tile{height:95px;gap:6px;padding:7px}.gta-tile-icon{width:29px;height:29px}.gta-tile-icon img{width:20px;height:20px}.gta-tile-copy strong{font-size:14px}.gta-tile-copy small{font-size:5px}}
+.fit-search{display:flex;align-items:center;gap:9px;margin:12px 0;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:#111421;color:#a6a8b8}.fit-search input{flex:1;min-width:0;height:42px;border:0;outline:0;background:transparent;color:#f5f2fb;font:500 11px 'DM Sans',sans-serif}.fit-search input::placeholder{color:#777d90}.fit-search button{border:0;background:none;color:#a6a8b8;display:grid;place-items:center}.fit-results-count{margin:14px 0 8px;font:700 8px 'DM Sans',sans-serif;letter-spacing:1px;color:#a6a8b8}.fit-load-more{margin-top:14px}
 .game-settings-button img{width:22px;height:22px;object-fit:contain;filter:brightness(0) invert(.9)}
 .gta-map-filter{display:inline-flex;align-items:center;gap:5px}
 .gta-map-filter img{width:15px;height:15px;object-fit:contain;filter:brightness(0) invert(.78)}
