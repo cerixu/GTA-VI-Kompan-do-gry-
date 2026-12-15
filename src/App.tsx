@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import {
   ArrowDownUp, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronRight,
-  Compass, Crosshair, Filter, Flag, Heart, House,
-  Map as MapIcon, MapPin, Minus, Plus, Search, ShieldAlert, Shirt, Sparkles, Store, X,
+  Compass, Crosshair, Filter, Heart,
+  MapPin, Minus, Plus, Search, ShieldAlert, Shirt, Sparkles, Store, X,
 } from 'lucide-react'
 import './App.css'
 import gtafitsOffline from './data/gtafits-offline.json'
@@ -20,6 +20,25 @@ const ART = {
   vice: '/artwork/178oa87k22o9k5.0ybiy-vhgu.ck.jpg',
   characters: '/artwork/178ok8411a55o5.0bzs42.6~szfb.jpg',
   landscape: '/artwork/759127o57o8148.10o2xx0.4~r9c.jpg',
+}
+
+const GAME_UI = {
+  home: '/game-ui/index_brief.webp',
+  map: '/game-ui/index_map.webp',
+  chapters: '/game-ui/filter_mission_main.webp',
+  style: '/game-ui/filter_customization.webp',
+  guides: '/game-ui/index_help.webp',
+}
+const GAME_UI_ACTIVE: Record<Tab, string> = {
+  home: '/game-ui/index_brief_focus.webp',
+  map: '/game-ui/index_map_focus.webp',
+  chapters: '/game-ui/index_task_log_focus.webp',
+  style: '/game-ui/filter_customization_neutral.webp',
+  guides: '/game-ui/index_help_focus.webp',
+}
+const GAME_MAP_ICONS: Record<string, string> = {
+  Places: '/game-ui/index_location.webp', Collectibles: '/game-ui/filter_exploration.webp',
+  Activities: '/game-ui/filter_activities.webp', Crime: '/game-ui/filter_opportunities.webp', Other: '/game-ui/index_map.webp',
 }
 
 const mapPlaces: MapPlace[] = mapOffline.places
@@ -204,68 +223,60 @@ function App() {
   const homeTab = tab === 'home'
   const toggleCompleted = (id: string) => setCompleted((old) => ({ ...old, [id]: !old[id] }))
   const changeTab = (next: Tab) => { setTab(next); setSearchOpen(false); setSelectedGuide(null) }
-  const tabItems: { key: Tab; label: string; icon: typeof House }[] = [
-    { key: 'home', label: 'Start', icon: House }, { key: 'map', label: 'Mapa', icon: MapIcon },
-    { key: 'chapters', label: 'Rozdziały', icon: Flag }, { key: 'style', label: 'Stylizacje', icon: Shirt }, { key: 'guides', label: 'Poradniki', icon: BookOpen },
+  const tabItems: { key: Tab; label: string; icon: string }[] = [
+    { key: 'home', label: 'Główna', icon: GAME_UI.home }, { key: 'map', label: 'Mapa', icon: GAME_UI.map },
+    { key: 'chapters', label: 'Rozdziały', icon: GAME_UI.chapters }, { key: 'style', label: 'Stylizacje', icon: GAME_UI.style }, { key: 'guides', label: 'Poradniki', icon: GAME_UI.guides },
   ]
 
   return (
     <div className="app-shell">
       <header className="topbar">
         <button className="brand" onClick={() => changeTab('home')} aria-label="Strona główna">
-          <span className="brand-mark">V<span>I</span></span>
-          <span className="brand-name">LEONIDA <i>FIELD GUIDE</i></span>
+          <span className="brand-game-logo"><img src={ART.poster} alt="Grand Theft Auto VI"/></span>
+          <span className="brand-name">LEONIDA <i>GTA VI</i></span>
         </button>
         <div className="top-actions">
           <button className="icon-button search-trigger" aria-label="Szukaj" onClick={() => setSearchOpen(true)}><Search size={18}/></button>
-          <button className="avatar-button" onClick={() => setMenuOpen((open) => !open)} aria-label="Menu">VC</button>
+          <button className="avatar-button game-settings-button" onClick={() => setMenuOpen((open) => !open)} aria-label="Menu"><img src="/game-ui/index_settings.webp" alt=""/></button>
         </div>
-        {menuOpen && <div className="small-menu"><button onClick={() => { setMenuOpen(false); setSelectedGuide({ ...guideCards[0], title: 'Źródła i informacje', text: 'Materiały wizualne i oficjalna mapa: Rockstar Games. Punkty mapy: Open GTA 6 Map (fbritoferreira), CC BY 4.0. Dane zapisane w aplikacji działają bez połączenia z internetem. Nazwy i opisy misji: polskie poradniki społeczności.' }) }}>Źródła i informacje</button><button onClick={() => { setCompleted({}); setCurrentChapter(1); setMenuOpen(false) }}>Wyczyść postęp</button></div>}
+        {menuOpen && <div className="small-menu"><button onClick={() => { setMenuOpen(false); setSelectedGuide({ ...guideCards[0], title: 'Źródła i informacje', text: 'Materiały wizualne i mapa: Rockstar Games. Interfejsowe ikony gry: tekstury Rockstar Games opublikowane w GTA VI Explorer. Punkty mapy: Open GTA 6 Map (fbritoferreira), CC BY 4.0. Dane zapisane w aplikacji działają offline. Nazwy i opisy misji: polskie poradniki społeczności.' }) }}>Źródła i informacje</button><button onClick={() => { setCompleted({}); setCurrentChapter(1); setMenuOpen(false) }}>Wyczyść postęp</button></div>}
       </header>
 
       <main className="main-content">
-        {homeTab && <section className="home-view">
-          <div className="hero-card" style={{ backgroundImage: `linear-gradient(90deg, rgba(7,9,23,.95) 0%, rgba(7,9,23,.75) 43%, rgba(7,9,23,.08) 100%), url(${ART.hero})` }}>
-            <div className="hero-topline"><span className="eyebrow"><span className="live-dot"/> GTA VI · LEONIDA</span></div>
-            <div className="hero-copy">
-              <span className="hero-kicker">PRZEWODNIK GRY</span>
-              <h1>LEONIDA</h1>
-              <button className="primary-button" onClick={() => changeTab('chapters')}>PLAN · {activeChapter.title.toUpperCase()} <ArrowRight size={16}/></button>
-            </div>
-            <div className="hero-caption"><span>ARTWORK ROCKSTAR GAMES</span><span>LEONIDA · 2026</span></div>
+        {homeTab && <section className="home-view gta-home">
+          <div className="gta-home-cover" style={{ backgroundImage: `linear-gradient(180deg,rgba(8,10,19,.03) 3%,rgba(8,10,19,.04) 42%,#080a13 100%), url(${ART.poster})` }}>
+            <div className="gta-cover-top"><span>VICE CITY</span><span>LEONIDA</span></div>
+            <div className="gta-cover-bottom"><span className="gta-cover-kicker">ROZDZIAŁ</span><h1>0{currentChapter}</h1></div>
+            <span className="gta-cover-credit">GRAFIKA ROCKSTAR GAMES</span>
           </div>
 
-          <div className="welcome-row"><div><div className="section-label">FABUŁA</div><h2>Rozdziały</h2></div><button className="text-button" onClick={() => changeTab('chapters')}>Wszystkie <ArrowRight size={15}/></button></div>
-          <div className="dashboard-grid">
-            <button className="feature-card map-teaser" onClick={() => changeTab('map')}>
-              <div className="map-teaser-image" style={{ backgroundImage: `url(${ART.map})` }}><span className="map-badge"><MapPin size={12}/> 8 PUNKTÓW</span><div className="teaser-pin p1"/><div className="teaser-pin p2"/><div className="teaser-pin p3"/></div>
-              <div className="feature-card-footer"><div><span className="card-kicker">INTERAKTYWNA MAPA</span><strong>Cała Leonida</strong></div><span className="round-arrow"><ArrowRight size={17}/></span></div>
-            </button>
-            <button className="feature-card chapter-teaser" onClick={() => changeTab('chapters')}>
-              <div className="chapter-image" style={{ backgroundImage: `linear-gradient(0deg,#101321 0%, transparent 58%), url(${ART.vice})` }}><span className="chapter-number">0{currentChapter}</span><div className="chapter-tag">AKTUALNIE GRASZ</div><div className="chapter-title">{activeChapter.title}<small>{activeChapter.subtitle}</small></div></div>
-              <div className="feature-card-footer"><div><span className="card-kicker">CHECKLISTA ROZDZIAŁU 1</span><strong>{completedCount} z {checklistCount} rzeczy odhaczone</strong></div><span className="round-arrow"><ArrowRight size={17}/></span></div>
-            </button>
+          <div className="gta-progress-strip" role="button" tabIndex={0} onClick={() => changeTab('chapters')} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') changeTab('chapters') }}>
+            <img src="/game-ui/index_progress.webp" alt=""/><div className="gta-progress-info"><span>POSTĘP ROZDZIAŁU 0{currentChapter}</span><strong>{completedCount} <i>/ {checklistCount}</i></strong></div>
+            <div className="gta-progress-track"><i style={{ width: `${percent}%` }}/></div><img className="gta-progress-chevron" src="/game-ui/index_progress_focus.webp" alt="Otwórz plan"/>
           </div>
 
-          <div className="alert-card"><div className="alert-icon"><ShieldAlert size={18}/></div><div className="alert-copy"><strong>Przed misją „Pułapka na turystów”</strong><span>Sprawdź kilka rzeczy z rozdziału 1, zanim fabuła pójdzie dalej.</span></div><button className="alert-link" onClick={() => { setExpandedChapter(1); changeTab('chapters') }}>SPRAWDŹ <ArrowRight size={14}/></button></div>
-
-          <div className="section-heading"><div><h2>Poradniki</h2></div></div>
-          <div className="quick-grid">
-            {guideCards.slice(0, 4).map((guide) => <button key={guide.id} className="quick-card" onClick={() => { if (guide.id === 'map') changeTab('map'); else setSelectedGuide(guide) }}><span className={`quick-icon ${guide.id}`}><guide.icon size={17}/></span><span><strong>{guide.title}</strong><small>{guide.time} czytania</small></span><ChevronRight size={15} className="quick-chevron"/></button>)}
+          <div className="gta-menu-heading"><span>MENU</span><i>LEONIDA · {mapPlaces.length.toLocaleString('pl-PL')} PUNKTÓW</i></div>
+          <div className="gta-menu-grid">
+            <button className="gta-menu-tile tile-map" onClick={() => changeTab('map')} style={{ backgroundImage: `linear-gradient(0deg,#080a13e8,transparent 90%),url(${ART.map})` }}><span className="gta-tile-icon"><img src={GAME_UI.map} alt=""/></span><span className="gta-tile-copy"><small>10 150 MIEJSC</small><strong>Mapa</strong></span><img className="gta-tile-arrow" src="/game-ui/index_map_focus.webp" alt=""/></button>
+            <button className="gta-menu-tile tile-chapters" onClick={() => changeTab('chapters')} style={{ backgroundImage: `linear-gradient(0deg,#080a13e8,transparent 90%),url(${ART.vice})` }}><span className="gta-tile-icon"><img src={GAME_UI.chapters} alt=""/></span><span className="gta-tile-copy"><small>KOLEJNOŚĆ · POMIJALNE</small><strong>Rozdziały</strong></span><img className="gta-tile-arrow" src="/game-ui/index_task_log_focus.webp" alt=""/></button>
+            <button className="gta-menu-tile tile-style" onClick={() => changeTab('style')} style={{ backgroundImage: `linear-gradient(0deg,#080a13e8,transparent 90%),url(${ART.hero})` }}><span className="gta-tile-icon"><img src={GAME_UI.style} alt=""/></span><span className="gta-tile-copy"><small>{clothingItems.length} ELEMENTÓW</small><strong>Stylizacje</strong></span><img className="gta-tile-arrow" src="/game-ui/index_activities_focus.webp" alt=""/></button>
+            <button className="gta-menu-tile tile-guides" onClick={() => changeTab('guides')} style={{ backgroundImage: `linear-gradient(0deg,#080a13e8,transparent 90%),url(${ART.landscape})` }}><span className="gta-tile-icon"><img src={GAME_UI.guides} alt=""/></span><span className="gta-tile-copy"><small>PORADNIKI · WSKAZÓWKI</small><strong>Poradniki</strong></span><img className="gta-tile-arrow" src="/game-ui/index_help_focus.webp" alt=""/></button>
           </div>
-          <div className="content-credit">Materiały wizualne: Rockstar Games · Opisy pomijalnych elementów: poradniki społeczności · Postęp zapisywany lokalnie na urządzeniu</div>
+
+          <button className="gta-missable-bar" onClick={() => { setExpandedChapter(1); changeTab('chapters') }}><img src="/game-ui/filter_mission_side.webp" alt=""/><span><small>DO SPRAWDZENIA PRZED</small><strong>„Pułapką na turystów”</strong></span><img className="gta-missable-arrow" src="/game-ui/index_brief_focus.webp" alt="Otwórz checklistę"/></button>
+          <div className="content-credit">Grafika © Rockstar Games · Interfejsowe ikony gry © Rockstar Games, zasób: <a href="https://six.mics.dev/ui-art" target="_blank" rel="noreferrer">GTA VI Explorer</a></div>
         </section>}
 
         {tab === 'map' && <section className="map-view">
           <div className="page-heading map-heading"><div><div className="section-label">{mapPlaces.length.toLocaleString('pl-PL')} PUNKTÓW · DZIAŁA OFFLINE</div><h1>Mapa <em>Leonidy</em></h1></div><button className="square-button" onClick={() => { setOffset({ x: 0, y: 0 }); setZoom(1) }} title="Wycentruj mapę"><Crosshair size={17}/></button></div>
           <div className="map-search"><Search size={16}/><input aria-label="Szukaj miejsca" placeholder="Nazwa miejsca lub punktu" value={mapQuery} onChange={(e) => setMapQuery(e.target.value)}/>{mapQuery && <button className="clear-search" onClick={() => setMapQuery('')}><X size={14}/></button>}<span className="map-search-divider"/><button className="filter-toggle" onClick={() => setSelectedFilter(selectedFilter === 'Wszystko' ? 'Places' : 'Wszystko')}><Filter size={15}/> Filtry</button></div>
-          <div className="filter-row" role="group" aria-label="Filtruj typy miejsc">{mapFilters.map((filter) => <button key={filter} className={`filter-chip ${selectedFilter === filter ? 'active' : ''}`} onClick={() => setSelectedFilter(filter)}>{filter === 'Wszystko' ? filter : mapGroups[filter]}</button>)}</div>
+          <div className="filter-row" role="group" aria-label="Filtruj typy miejsc">{mapFilters.map((filter) => <button key={filter} className={`filter-chip gta-map-filter ${selectedFilter === filter ? 'active' : ''}`} onClick={() => setSelectedFilter(filter)}>{filter !== 'Wszystko' && <img src={GAME_MAP_ICONS[filter]} alt=""/>}{filter === 'Wszystko' ? filter : mapGroups[filter]}</button>)}</div>
           <div className="map-panel" ref={mapViewport} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onWheel={(e) => { e.preventDefault(); setZoomAround(zoom * (e.deltaY < 0 ? 1.12 : .9), e.clientX, e.clientY) }}>
             <div className="map-grid-bg"/>
             <div className={`map-canvas ${dragging ? 'dragging' : ''}`} style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})` }}>
               <div className="map-artboard"><img src={ART.map} className="official-map" draggable="false" alt="Oficjalna mapa Leonidy od Rockstar Games"/>
                 {mapCountyLabels.map((county) => <span className="map-county-label" key={county.name} style={{ left: `${county.x}%`, top: `${county.y}%` }}>{county.name}</span>)}
-                {mapMarkers.map((marker) => <button key={`${marker.primary.id}-${marker.total}`} className={`map-marker ${selectedPlace?.id === marker.primary.id ? 'selected' : ''} ${marker.total > 1 ? 'cluster-marker' : ''}`} style={{ left: `${marker.x}%`, top: `${marker.y}%`, '--marker-color': mapGroupColors[marker.primary.group] ?? '#ff4c9a' } as CSSProperties} onClick={(event) => { event.stopPropagation(); if (marker.total === 1 || zoom >= 5.25) setSelectedPlace(marker.primary); else setZoomAround(zoom * 1.45, event.clientX, event.clientY) }} aria-label={marker.total > 1 ? `${marker.total} punktów` : marker.primary.name} title={marker.total > 1 ? `${marker.total} punktów` : marker.primary.name}><span className="marker-dot">{marker.total > 1 ? marker.total.toLocaleString('pl-PL') : <MapPin size={13}/>}</span>{marker.total === 1 && <span className="marker-label">{marker.primary.name}</span>}</button>)}
+                {mapMarkers.map((marker) => <button key={`${marker.primary.id}-${marker.total}`} className={`map-marker ${selectedPlace?.id === marker.primary.id ? 'selected' : ''} ${marker.total > 1 ? 'cluster-marker' : ''}`} style={{ left: `${marker.x}%`, top: `${marker.y}%`, '--marker-color': mapGroupColors[marker.primary.group] ?? '#ff4c9a' } as CSSProperties} onClick={(event) => { event.stopPropagation(); if (marker.total === 1 || zoom >= 5.25) setSelectedPlace(marker.primary); else setZoomAround(zoom * 1.45, event.clientX, event.clientY) }} aria-label={marker.total > 1 ? `${marker.total} punktów` : marker.primary.name} title={marker.total > 1 ? `${marker.total} punktów` : marker.primary.name}><span className="marker-dot">{marker.total > 1 ? marker.total.toLocaleString('pl-PL') : <img src={GAME_MAP_ICONS[marker.primary.group] ?? GAME_MAP_ICONS.Other} alt=""/>}</span>{marker.total === 1 && <span className="marker-label">{marker.primary.name}</span>}</button>)}
               </div>
             </div>
             <div className="map-controls" onPointerDown={(e) => e.stopPropagation()}><button onClick={() => setZoomAround(zoom + .25)} aria-label="Przybliż"><Plus size={18}/></button><button onClick={() => setZoomAround(zoom - .25)} aria-label="Oddal"><Minus size={18}/></button><span className="control-divider"/><button onClick={() => { setZoom(1); setOffset({ x: 0, y: 0 }) }} aria-label="Resetuj widok"><Crosshair size={16}/></button></div>
@@ -332,7 +343,7 @@ function App() {
         </section>}
       </main>
 
-      <nav className="bottom-nav" aria-label="Nawigacja główna">{tabItems.map(({ key, label, icon: Icon }) => <button className={tab === key ? 'active' : ''} onClick={() => changeTab(key)} key={key}><Icon size={19} strokeWidth={tab === key ? 2.2 : 1.7}/><span>{label}</span></button>)}</nav>
+      <nav className="bottom-nav" aria-label="Nawigacja główna">{tabItems.map(({ key, label, icon }) => <button className={tab === key ? 'active' : ''} onClick={() => changeTab(key)} key={key} aria-current={tab === key ? 'page' : undefined}><span className="nav-game-icon"><img src={tab === key ? GAME_UI_ACTIVE[key] : icon} alt=""/></span><span>{label}</span></button>)}</nav>
 
       {searchOpen && <div className="search-overlay" role="dialog" aria-modal="true"><div className="search-modal"><div className="search-modal-head"><Search size={18}/><input autoFocus placeholder="Szukaj miejsca, aktywności, poradnika..." value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setSearchOpen(false); if (e.key === 'Enter') { setSearchOpen(false); changeTab(query.toLowerCase().includes('map') ? 'map' : 'guides') } }}/><button onClick={() => setSearchOpen(false)}><X size={17}/></button></div><div className="search-suggestions"><span className="section-label">SZYBKIE SKRÓTY</span><button onClick={() => { setSearchOpen(false); changeTab('map') }}><MapPin size={15}/> Miejsca na mapie <ArrowRight size={13}/></button><button onClick={() => { setSearchOpen(false); changeTab('chapters') }}><ShieldAlert size={15}/> Pomijalne rzeczy <ArrowRight size={13}/></button><button onClick={() => { setSearchOpen(false); changeTab('guides') }}><BookOpen size={15}/> Poradniki <ArrowRight size={13}/></button></div></div><button className="overlay-backdrop" onClick={() => setSearchOpen(false)} aria-label="Zamknij wyszukiwanie"/></div>}
 

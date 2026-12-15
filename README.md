@@ -29,6 +29,7 @@ Workflow `.github/workflows/ios-ipa.yml` buduje na macOS niezapisywane certyfika
 ## Źródła i materiały
 
 - Grafiki GTA VI: oficjalna [galeria Rockstar Games](https://www.rockstargames.com/VI/media).
+- Ikony interfejsu GTA VI pochodzą z tekstur gry, opublikowanych w [GTA VI Explorer — UI Art](https://six.mics.dev/ui-art). Tekstury są własnością Rockstar Games; aplikacja nie jest z nimi powiązana.
 - Katalog ubrań: [GTAfits](https://www.gtafits.com/). Dane oraz obrazy są pobierane do lokalnych plików i przedstawiane w osobnym interfejsie aplikacji.
 - Punkty mapy: [Open GTA 6 Map](https://github.com/fbritoferreira/gta6), licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). W aplikacji pokazana jest informacja o źródle.
 - Oficjalna grafika mapy jest materiałem Rockstar Games; aplikacja jest nieoficjalnym projektem fanowskim.
